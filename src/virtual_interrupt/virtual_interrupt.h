@@ -38,6 +38,8 @@ typedef struct __VirtualInterruptDispatcher
 {
     struct _VirtualInterruptNonMovableData
     {
+        atomic_bool enable;
+
         VIMainLogicStatus main_fun_status;
         VISpanWorkerStatus workers;
         VIDispatcherStatus dispatcher;
@@ -97,6 +99,9 @@ VI_RESULT_TYPE(VIError) vidispatcher_assign_irq_to_line(
         const size_t line);
 
 VI_RESULT_TYPE(VIError) vidispatcher_start(VIDispatcher* const restrict dispatcher);
+
+VI_RESULT_TYPE(VIError) vidispatcher_disable(VIDispatcher* const restrict dispatcher);
+VI_RESULT_TYPE(VIError) vidispatcher_enable(VIDispatcher* const restrict dispatcher);
 
 VI_RESULT_TYPE(VIError) vidispatcher_trigger_interrupt(VIDispatcher* const restrict dispatcher, const IrqLine line);
 

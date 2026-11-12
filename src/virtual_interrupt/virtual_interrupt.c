@@ -181,6 +181,8 @@ VIError vidispatcher_init_full(
     }
 
 //=========================================assigning field to dispatcher=======================
+    atomic_init(&non_movable_data->enable, true);
+
     dispatcher->n_funcs = n_lines;
     // dispatcher->funcs = funcs;
     dispatcher->module_inst = module_inst;
@@ -268,6 +270,30 @@ VIError vidispatcher_start(VIDispatcher* const restrict dispatcher)
     return res;
 }
 
+VIError vidispatcher_disable(VIDispatcher* const restrict dispatcher)
+{
+    if ( !dispatcher ) return VIError_InvalidInput;
+
+    struct _VirtualInterruptNonMovableData* data = dispatcher->non_movable_data;
+    if (!data) return VIError_Unexpected;
+
+    atomic_store(&data->enable, false);
+
+    return VIError_None;
+}
+
+VIError vidispatcher_enable(VIDispatcher* const restrict dispatcher)
+{
+    if ( !dispatcher ) return VIError_InvalidInput;
+
+    struct _VirtualInterruptNonMovableData* data = dispatcher->non_movable_data;
+    if (!data) return VIError_Unexpected;
+
+    atomic_store(&data->enable, false);
+
+    return VIError_None;
+}
+
 VIError vidispatcher_trigger_interrupt(VIDispatcher* const restrict dispatcher, const IrqLine line)
 {
     bool spsc_op_ok = false;
@@ -279,11 +305,16 @@ VIError vidispatcher_trigger_interrupt(VIDispatcher* const restrict dispatcher, 
 
     if (!data) return VIError_Unexpected;
 
-    spscq_push(&data->channel_ready_ureq, line, &spsc_op_ok);
-    if ( !spsc_op_ok ) return VIError_Queue;
+    if ( atomic_load(&data->enable) )
+    {
+        spscq_push(&data->channel_ready_ureq, line, &spsc_op_ok);
+        if ( !spsc_op_ok ) return VIError_Queue;
 
-    log("user triggered new interrupt on line: %zu", line);
-    return vi_dispatcher_status_signal(&data->dispatcher);
+        log("user triggered new interrupt on line: %zu", line);
+        return vi_dispatcher_status_signal(&data->dispatcher);
+    }
+
+    return VIError_None;
 }
 
 void vidispatcher_destroy(VIDispatcher* const restrict dispatcher)
@@ -294,6 +325,8 @@ void vidispatcher_destroy(VIDispatcher* const restrict dispatcher)
     {
         if ( dispatcher->non_movable_data )
         {
+            (void) vidispatcher_disable(dispatcher);
+
             struct _VirtualInterruptNonMovableData* data = dispatcher->non_movable_data;
 
             log("destroying main thread");
