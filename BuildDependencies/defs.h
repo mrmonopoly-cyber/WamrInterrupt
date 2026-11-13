@@ -19,7 +19,7 @@
 #endif // !CC
 
 #ifndef PROJECT_ROOT
-#define PROJECT_ROOT ".."
+#define PROJECT_ROOT "."
 #endif // !PROJECT_ROOT
 
 #ifndef O_FILE

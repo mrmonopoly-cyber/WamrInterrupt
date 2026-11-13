@@ -7,6 +7,7 @@
 #include "wamr.h"
 
 #define VI_BUILD_DIR BUILD_DIR"/vi"
+#define VI_LIB_NAME "libvi.so"
 
 static const char* _fake_board_include_paths[] =
 {
@@ -80,7 +81,7 @@ static bool f_link_vi_interrupt(bool lsp)
 
     da_append_many(&linker_opts, raw_linker_opts, ArraySize(raw_linker_opts));
 
-    bool so_res = builder_link_file_to_obj(VI_BUILD_DIR"/libvi.so",
+    bool so_res = builder_link_file_to_obj(VI_BUILD_DIR"/"VI_LIB_NAME,
             .build_dir = VI_BUILD_DIR,
             .linker_options = linker_opts,
             .lsp = lsp,

@@ -8,8 +8,9 @@ exec ./nob "$@"
 exit 0
 #endif
 
-#include "BuildDependencies/build_dependencies.h"
-#include "BuildDependencies/user/user.h"
+#define PROJECT_ROOT ".."
+#include "../BuildDependencies/build_dependencies.h"
+#include "../BuildDependencies/user/user.h"
 
 static CliArgs args;
 
@@ -25,7 +26,7 @@ static bool f_link(void)
             );
 }
 
-static bool f_run()
+static bool f_run(void)
 {
     bool res= false;
     Cmd cmd = {0};
@@ -51,7 +52,7 @@ end:
 int main(int argc, char **argv)
 {
     go_exec_yourself_on_project_root(argc, argv);
-    go_rebuild_yourself_check_dir(argc, argv, PROJECT_ROOT"/tests/nob.c", PROJECT_ROOT"/tests/BuildDependencies");
+    go_rebuild_yourself_check_dir(argc, argv, PROJECT_ROOT"/tests/nob.c", PROJECT_ROOT"/BuildDependencies");
 
     if ( !cli_parse(&args, argc, argv) ) return 1;
 
@@ -60,30 +61,34 @@ int main(int argc, char **argv)
 
     if( !file_exists(BUILD_DIR) ) mkdir_if_not_exists(BUILD_DIR);
 
-    if ( args.build || args.run )
+    
+    if ( args.run ) 
     {
-        Procs procs = {0};
-        Procs* p_procs = args.lsp ? NULL : &procs;
-        
-        if ( !f_build_wamr(args.verbose, p_procs, args.lsp) )
+        const char* inner_args[3] = {0};
+        int inner_argc = 0;
+
+        inner_args[inner_argc++] = "-b";
+        if ( args.verbose)      inner_args[inner_argc++] = "-v";
+        if ( args.lsp)          inner_args[inner_argc++] = "-lsp";
+
+        if( !external_project_template(PROJECT_ROOT, BUILD_DIR,
+                    .cli_args = 
+                    {
+                    .argc = inner_argc,
+                    .argv = inner_args,
+                    }) )
         {
             return 1;
         }
-        if ( !f_compile_vi_interrupt(PROJECT_ROOT"/src/virtual_interrupt", p_procs, args.lsp) )
+
+        if ( !f_run() )
         {
+            nob_log(ERROR, "failed running");
             return 1;
         }
-        procs_flush(&procs);
-
-        if ( !f_link_vi_interrupt(args.lsp) ) return 1;
     }
 
 
-    if ( args.run && !f_run() )
-    {
-        nob_log(ERROR, "failed running");
-        return 1;
-    }
 
     if ( args.clean )
     {
@@ -96,6 +101,7 @@ int main(int argc, char **argv)
     {
         Dir_Entry dir = {0};
         const char* old = temp_sprintf("%s.old", argv[0]);
+        if ( file_exists(DEPENDENCY_LOCAL_PROGRAMS_DB) )    clear_dir(DEPENDENCY_LOCAL_PROGRAMS_DB);
 
         UNUSED(delete_file(argv[0]));
         if ( file_exists(old) ) delete_file(old);
@@ -123,5 +129,4 @@ int main(int argc, char **argv)
   return 0;
 }
 
-#include "BuildDependencies/implementation.h"
-
+#include "../BuildDependencies/implementation.h"
