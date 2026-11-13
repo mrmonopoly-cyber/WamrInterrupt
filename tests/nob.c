@@ -31,8 +31,8 @@ static bool f_run()
     Cmd cmd = {0};
     Procs procs = {0};
 
-    if ( !f_compile_launcher(PROJECT_ROOT"/src/launcher", &procs, args.lsp) ) goto end;
-    if ( !f_build_fakeboard(args.verbose, PROJECT_ROOT"/src/fake_board_src/main.c") ) goto end;
+    if ( !f_compile_launcher(PROJECT_ROOT"/tests/launcher", &procs, args.lsp) ) goto end;
+    if ( !f_build_fakeboard(args.verbose, PROJECT_ROOT"/tests/fake_board_src/main.c") ) goto end;
 
     procs_flush(&procs);
 
@@ -51,7 +51,7 @@ end:
 int main(int argc, char **argv)
 {
     go_exec_yourself_on_project_root(argc, argv);
-    go_rebuild_yourself_check_dir(argc, argv, PROJECT_ROOT"/nob.c", PROJECT_ROOT"/BuildDependencies");
+    go_rebuild_yourself_check_dir(argc, argv, PROJECT_ROOT"/tests/nob.c", PROJECT_ROOT"/tests/BuildDependencies");
 
     if ( !cli_parse(&args, argc, argv) ) return 1;
 
@@ -124,3 +124,4 @@ int main(int argc, char **argv)
 }
 
 #include "BuildDependencies/implementation.h"
+

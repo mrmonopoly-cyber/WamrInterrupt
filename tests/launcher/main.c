@@ -8,7 +8,7 @@
 
 #define LB_BRIDGE_IMPLEMENTATION
 #include "../launcher_board_bridge.h"
-#include "../virtual_interrupt/virtual_interrupt.h"
+#include "virtual_interrupt/virtual_interrupt.h"
 
 #pragma GCC diagnostic push
 #pragma GCC diagnostic ignored "-Wpedantic"

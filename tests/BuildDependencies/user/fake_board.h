@@ -15,6 +15,7 @@
 #define WASI_SDK_TAR WASI_SDK_NAME".tar.gz"
 #define WASI_SDK_MIRROR "https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-"WASI_SDK_VERSION"/"WASI_SDK_TAR
 
+#define WASI_SDK_PATH PROJECT_ROOT "/tests/" WASI_SDK_NAME
 #define O_FAKE_BOARD_NAME "fake_board"
 #define O_FAKE_BOARD_WASM O_FAKE_BOARD_NAME".wasm"
 #define O_FAKE_BOARD_AOT O_FAKE_BOARD_NAME".aot"
@@ -36,7 +37,7 @@ static bool f_build_fakeboard(bool verbose, const char* path_main)
         "led_value_i3",
     };
 
-    if ( !file_exists(WASI_SDK_NAME"/VERSION") )
+    if ( !file_exists(WASI_SDK_PATH "/VERSION") )
     {
         if (
                 !file_exists(WASI_SDK_TAR) &&
@@ -136,7 +137,7 @@ static bool f_build_fakeboard(bool verbose, const char* path_main)
 
     const char* raw_comp_opts[] = 
     {
-        "--sysroot=./"WASI_SDK_NAME"/share/wasi-sysroot",
+        "--sysroot=" WASI_SDK_PATH"/share/wasi-sysroot",
         "--target=wasm32-wasip1-threads",
 
         "-ggdb",
@@ -149,7 +150,7 @@ static bool f_build_fakeboard(bool verbose, const char* path_main)
 
     if (
             !(res=builder_compile_file_to_obj(path_main,
-                    .compiler = PROJECT_ROOT"/" WASI_SDK_NAME"/bin/clang",
+                    .compiler = WASI_SDK_PATH"/bin/clang",
                     .build_dir = BUILD_DIR"/fake_board",
                     .compiler_options = comp_opts,
                     ))
@@ -160,7 +161,7 @@ static bool f_build_fakeboard(bool verbose, const char* path_main)
 
     const char* raw_link_opts[] = 
     {
-        "--sysroot=./"WASI_SDK_NAME"/share/wasi-sysroot",
+        "--sysroot=" WASI_SDK_PATH"/share/wasi-sysroot",
         "--target=wasm32-wasip1-threads",
 
 
@@ -189,7 +190,7 @@ static bool f_build_fakeboard(bool verbose, const char* path_main)
 
     if (
             !(res=builder_link_file_to_obj(O_FAKE_BOARD_WASM,
-                    .linker = PROJECT_ROOT"/" WASI_SDK_NAME"/bin/clang",
+                    .linker = WASI_SDK_PATH"/bin/clang",
                     .linker_options = linker_opts,
                     .build_dir = BUILD_DIR"/fake_board",
                     ))
@@ -218,9 +219,9 @@ static bool f_clean_fakeboard(bool all)
     if ( all )
     {
         if ( file_exists(WASI_SDK_TAR) ) delete_file(WASI_SDK_TAR);
-        if ( file_exists(WASI_SDK_NAME) )
+        if ( file_exists(WASI_SDK_PATH) )
         {
-            UNUSED(clear_dir(WASI_SDK_NAME));
+            UNUSED(clear_dir(WASI_SDK_PATH));
         }
     }
 

@@ -31,6 +31,8 @@ static bool f_compile_launcher(const char* launcher_src_root, Procs* procs, bool
         "-I" THIRDPARTY"/wamr/wasm-micro-runtime/core/shared/platform/linux",
         "-I" THIRDPARTY"/wamr/wasm-micro-runtime/core/iwasm/interpreter",
 
+        "-I" PROJECT_ROOT"/src",
+
         "-DWASM_ENABLE_THREAD_MGR=0",
         "-DWASM_ENABLE_CUSTOM_NAME_SECTION=1",
         "-D_GNU_SOURCE",
@@ -40,7 +42,7 @@ static bool f_compile_launcher(const char* launcher_src_root, Procs* procs, bool
 
     NOB_ASSERT( launcher_src_root );
 
-    res = builder_compile_dir_files_to_obj(PROJECT_ROOT"/src/launcher",
+    res = builder_compile_dir_files_to_obj(PROJECT_ROOT"/tests/launcher",
             .comp_opt =
             {
             .build_dir = LAUNCHER_BUILD_DIR,

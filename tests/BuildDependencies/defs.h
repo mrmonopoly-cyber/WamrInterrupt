@@ -19,7 +19,7 @@
 #endif // !CC
 
 #ifndef PROJECT_ROOT
-#define PROJECT_ROOT "."
+#define PROJECT_ROOT ".."
 #endif // !PROJECT_ROOT
 
 #ifndef O_FILE
@@ -186,6 +186,7 @@ DEFS_PREFIX ArrayViewString default_include_path_opts(void)
 {
     static const char* opts[] = 
     {
+        PROJECT_ROOT"/src",
         //add here your include path: -I...
         //consider the root of the project the starting source path
     };
