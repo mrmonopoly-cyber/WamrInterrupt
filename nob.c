@@ -39,7 +39,7 @@ int main(int argc, char **argv)
 
     if ( args.build )
     {
-        Procs* p_procs = args.lsp ? &procs : NULL;
+        Procs* p_procs = !args.lsp ? &procs : NULL;
 
         if ( !f_build_wamr(args.verbose, p_procs, args.lsp) )
         {
